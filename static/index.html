@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costa Brava Management</title>
+<style>
+:root{--navy:#10283f;--blue:#176b87;--gold:#c5a46d;--bg:#f3f6f8;--white:#fff;--text:#203247;--muted:#718096;--border:#e4eaf0;--green:#16845b;--red:#bd4c4c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#10283f,#176b87)}
+.login-card{background:white;padding:38px;border-radius:18px;width:min(420px,100%);box-shadow:0 20px 60px #071a2c55}
+.brand{font-size:24px;font-weight:800;color:var(--navy);letter-spacing:.3px}
+.brand span{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+.login h2{margin:32px 0 8px;font-size:22px}
+.field{display:flex;flex-direction:column;gap:7px;margin:15px 0}
+label{font-size:13px;font-weight:650;color:#43566b}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #176b8718}
+.btn{border:0;border-radius:8px;padding:11px 16px;background:var(--blue);color:white;font-weight:650}
+.btn:hover{filter:brightness(1.08)}
+.btn.dark{background:var(--navy)}
+.btn.gold{background:var(--gold);color:#142b40}
+.btn.light{background:#edf3f6;color:var(--navy)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.full{width:100%;margin-top:10px}
+.error{color:var(--red);font-size:13px;margin-top:12px}
+.app{display:none;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:var(--navy);color:white;padding:25px 16px;display:flex;flex-direction:column;z-index:5}
+.sidebar .brand{color:white;font-size:19px;padding:0 10px}
+.sidebar .subtitle{color:#b5c5d2;padding:0 10px 25px}
+.nav-title{font-size:10px;color:#91a7b9;text-transform:uppercase;letter-spacing:1.5px;padding:18px 12px 8px}
+.nav{border:0;background:transparent;color:#d8e2e9;text-align:left;padding:12px;border-radius:8px;margin:2px 0;font-size:14px}
+.nav:hover,.nav.active{background:#ffffff19;color:white}
+.nav .ico{display:inline-block;width:25px;color:#d4b77f}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff25;padding-top:18px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:72px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:3}
+.topbar strong{font-size:15px}
+.user{font-size:13px;color:var(--muted)}
+.content{padding:30px;max-width:1500px;margin:auto}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+h1{font-size:25px;margin:0 0 6px;color:var(--navy)}
+.page-head p{margin:0;color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:20px}
+.stat-label{color:var(--muted);font-size:12px;font-weight:600}
+.stat-value{font-size:27px;font-weight:800;color:var(--navy);margin:10px 0 4px}
+.stat-note{font-size:11px;color:var(--muted)}
+.panel{margin-bottom:20px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}
+.panel h3{margin:0;font-size:16px;color:var(--navy)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{text-align:left;color:#7b8998;font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:12px 10px;border-bottom:1px solid var(--border)}
+td{padding:13px 10px;border-bottom:1px solid #edf1f4;font-size:13px}
+tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#eaf4f7;color:var(--blue);font-size:11px;font-weight:700}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions .btn{padding:7px 10px;font-size:11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.span2{grid-column:span 2}
+.modal-bg{position:fixed;inset:0;background:#0b1e32a8;display:none;place-items:center;padding:18px;z-index:10}
+.modal{background:white;border-radius:14px;width:min(580px,100%);max-height:90vh;overflow:auto;padding:25px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3{margin:0;color:var(--navy)}
+.close{border:0;background:#edf1f4;border-radius:50%;width:32px;height:32px;font-size:18px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--navy);color:white;padding:14px 20px;border-radius:9px;display:none;z-index:20;box-shadow:0 8px 30px #0002}
+.mobile-menu{display:none}
+@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.sidebar{width:210px}.main{margin-left:210px}.content{padding:22px}}
+@media(max-width:650px){.sidebar{display:none;width:245px}.sidebar.open{display:flex}.main{margin-left:0}.topbar{padding:0 16px}.mobile-menu{display:inline-block}.content{padding:18px 13px}.stats{gap:9px}.stat{padding:14px}.stat-value{font-size:21px}.grid2{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.span2{grid-column:span 1}.login-card{padding:27px}}
+</style>
+</head>
+<body>
+<section class="login" id="loginScreen">
+ <div class="login-card">
+  <div class="brand">COSTA BRAVA <span>MANAGEMENT</span></div>
+  <div class="subtitle">Sistema integral de gestión náutica</div>
+  <h2>Bienvenido</h2>
+  <p class="subtitle">Ingresá tus credenciales para continuar.</p>
+  <form id="loginForm">
+   <div class="field"><label>Usuario</label><input id="username" value="demo" required></div>
+   <div class="field"><label>Contraseña</label><input id="password" type="password" value="CostaBrava2026!" required></div>
+   <button class="btn full" type="submit">Ingresar al sistema</button>
+   <div class="error" id="loginError"></div>
+  </form>
+ </div>
+</section>
+
+<div class="app" id="appScreen">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand">COSTA BRAVA <span>MANAGEMENT</span></div>
+  <div class="subtitle">Gestión náutica profesional</div>
+  <div class="nav-title">General</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">▦</span> Panel principal</button>
+  <div class="nav-title">Administración</div>
+  <button class="nav" data-page="clients"><span class="ico">♙</span> Clientes</button>
+  <button class="nav" data-page="boats"><span class="ico">◈</span> Embarcaciones</button>
+  <button class="nav" data-page="charges"><span class="ico">▤</span> Cargos y servicios</button>
+  <button class="nav" data-page="payments"><span class="ico">＄</span> Pagos</button>
+  <button class="nav" data-page="accounts"><span class="ico">▧</span> Cuentas corrientes</button>
+  <div class="nav-title">Herramientas</div>
+  <button class="nav" data-page="exports"><span class="ico">⇩</span> Exportar información</button>
+  <div class="sidebar-bottom">
+   <div class="subtitle" id="sideUser">Administración</div>
+   <button class="nav" id="logoutBtn"><span class="ico">↪</span> Cerrar sesión</button>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div><button class="btn light mobile-menu" id="menuBtn">☰</button> <strong id="topTitle">Panel principal</strong></div>
+   <div class="user" id="topUser">Administración</div>
+  </header>
+  <div class="content" id="content"></div>
+ </main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h3 id="modalTitle"></h3><button class="close" id="modalClose">×</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(Number(n||0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+let clients=[],boats=[],page='dashboard',currentUser=null;
+
+async function api(url,options={}){
+ const res=await fetch(url,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+ let data={};try{data=await res.json()}catch(e){}
+ if(!res.ok)throw new Error(data.detail||'No se pudo completar la operación');
+ return data;
+}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3200)}
+function modal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modalBg').style.display='grid'}
+function closeModal(){$('modalBg').style.display='none'}
+$('modalClose').onclick=closeModal;
+$('modalBg').onclick=e=>{if(e.target===$('modalBg'))closeModal()};
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();$('loginError').textContent='';
+ try{await api('/api/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});await enterApp()}
+ catch(err){$('loginError').textContent=err.message}
+};
+async function enterApp(){
+ const me=await api('/api/me');currentUser=me.user;
+ if(!me.authenticated){$('loginScreen').style.display='grid';$('appScreen').style.display='none';return}
+ $('loginScreen').style.display='none';$('appScreen').style.display='block';
+ $('topUser').textContent=currentUser?.name||'Administración';
+ $('sideUser').textContent=currentUser?.name||'Administración';
+ await loadPage('dashboard');
+}
+$('logoutBtn').onclick=async()=>{await api('/api/logout',{method:'POST'});$('appScreen').style.display='none';$('loginScreen').style.display='grid'};
+$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
+document.querySelectorAll('.nav[data-page]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('sidebar').classList.remove('open');loadPage(b.dataset.page)});
+
+function head(title,sub,button=''){return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div>${button}</div>`}
+function table(headers,rows){return `<div class="table-wrap"><table><thead><tr>${headers.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td class="empty" colspan="${headers.length}">Todavía no hay registros.</td></tr>`}</tbody></table></div>`}
+function stat(label,value,note){return `<div class="stat"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-note">${note}</div></div>`}
+async function loadPage(p){
+ page=p;$('topTitle').textContent=({dashboard:'Panel principal',clients:'Clientes',boats:'Embarcaciones',charges:'Cargos y servicios',payments:'Pagos',accounts:'Cuentas corrientes',exports:'Exportar información'})[p];
+ try{
+  if(p==='dashboard')await dashboard();
+  if(p==='clients')await showClients();
+  if(p==='boats')await showBoats();
+  if(p==='charges')await showCharges();
+  if(p==='payments')await showPayments();
+  if(p==='accounts')await showAccounts();
+  if(p==='exports')showExports();
+ }catch(e){$('content').innerHTML=`<div class="panel"><b>No se pudo cargar la información.</b><p>${esc(e.message)}</p><button class="btn" onclick="loadPage('${p}')">Reintentar</button></div>`}
+}
+async function dashboard(){
+ const d=await api('/api/dashboard');
+ const rows=d.recent.map(x=>`<tr><td>${esc(x.client_name)}</td><td>${esc(x.service_type)}</td><td>${esc(x.concept)}</td><td>${money(x.amount)}</td><td>${esc(x.charge_date)}</td></tr>`).join('');
+ $('content').innerHTML=head('Panel principal','Resumen general de la actividad náutica')+
+ `<div class="stats">${stat('Clientes registrados',d.clients,'Cartera de clientes')}${stat('Embarcaciones activas',d.boats,'Unidades registradas')}${stat('Total de cargos',money(d.charges),'Servicios facturados')}${stat('Saldo pendiente',money(d.due),'Cargos menos pagos')}</div>
+ <div class="panel"><div class="panel-head"><h3>Últimos movimientos</h3><span class="badge">Actividad reciente</span></div>${table(['Cliente','Servicio','Concepto','Importe','Fecha'],rows)}</div>
+ <div class="grid2"><div class="panel"><h3>Ingresos registrados</h3><div class="stat-value">${money(d.payments)}</div><div class="stat-note">Total de pagos ingresados</div></div><div class="panel"><h3>Gestión centralizada</h3><p class="subtitle">Administrá clientes, embarcaciones, servicios, cargos y pagos desde un único lugar.</p></div></div>`;
+}
+async function refreshData(){[clients,boats]=await Promise.all([api('/api/clients'),api('/api/boats')])}
+async function showClients(){
+ await refreshData();
+ const rows=clients.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${c.boat_count}</td><td>${money(c.total_charges-c.total_payments)}</td><td><div class="actions"><button class="btn light" onclick="accountFor(${c.id})">Cuenta</button><button class="btn danger" onclick="deleteClient(${c.id})">Eliminar</button></div></td></tr>`).join('');
+ $('content').innerHTML=head('Clientes','Administrá los datos y la actividad de cada cliente.',`<button class="btn" onclick="clientForm()">+ Nuevo cliente</button>`)+`<div class="panel">${table(['Cliente','Teléfono','Correo electrónico','Embarcaciones','Saldo','Acciones'],rows)}</div>`;
+}
+function clientForm(){
+ modal('Registrar cliente',`<form id="clientForm" class="form-grid">
+ <div class="field span2"><label>Nombre / Razón social *</label><input name="name" required></div>
+ <div class="field"><label>Teléfono</label><input name="phone"></div><div class="field"><label>Correo electrónico</label><input name="email" type="email"></div>
+ <div class="field span2"><label>Observaciones</label><textarea name="notes" rows="3"></textarea></div>
+ <div class="span2"><button class="btn full">Guardar cliente</button></div></form>`);
+ $('clientForm').onsubmit=async e=>{e.preventDefault();try{await api('/api/clients',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});closeModal();toast('Cliente registrado');loadPage('clients')}catch(x){toast(x.message)}};
+}
+async function deleteClient(id){if(!confirm('¿Eliminar este cliente y sus registros asociados?'))return;try{await api('/api/clients/'+id,{method:'DELETE'});toast('Cliente eliminado');loadPage('clients')}catch(e){toast(e.message)}}
+async function showBoats(){
+ await refreshData();
+ const rows=boats.map(b=>`<tr><td><b>${esc(b.name)}</b></td><td>${esc(b.client_name)}</td><td>${esc(b.registration)}</td><td>${esc(b.brand_model)}</td><td>${esc(b.storage_location)}</td><td>${money(b.monthly_fee)}</td><td><span class="badge">${b.active?'Activa':'Inactiva'}</span></td></tr>`).join('');
+ $('content').innerHTML=head('Embarcaciones','Control de unidades, propietarios y espacios de guardería.',`<button class="btn" onclick="boatForm()">+ Nueva embarcación</button>`)+`<div class="panel">${table(['Embarcación','Propietario','Matrícula','Modelo','Ubicación','Cuota mensual','Estado'],rows)}</div>`;
+}
+async function boatForm(){
+ await refreshData();
+ if(!clients.length){toast('Primero registrá un cliente');return}
+ modal('Registrar embarcación',`<form id="boatForm" class="form-grid">
+ <div class="field span2"><label>Propietario *</label><select name="client_id" required>${clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="field"><label>Nombre de embarcación *</label><input name="name" required></div><div class="field"><label>Matrícula</label><input name="registration"></div>
+ <div class="field"><label>Marca / Modelo</label><input name="brand_model"></div><div class="field"><label>Longitud (metros)</label><input name="length_m" type="number" step=".1" value="0"></div>
+ <div class="field"><label>Ubicación</label><input name="storage_location"></div><div class="field"><label>Cuota mensual ($)</label><input name="monthly_fee" type="number" value="150000" min="0"></div>
+ <div class="span2"><button class="btn full">Guardar embarcación</button></div></form>`);
+ $('boatForm').onsubmit=async e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.client_id=Number(x.client_id);x.length_m=Number(x.length_m);x.monthly_fee=Number(x.monthly_fee);try{await api('/api/boats',{method:'POST',body:JSON.stringify(x)});closeModal();toast('Embarcación registrada');loadPage('boats')}catch(err){toast(err.message)}};
+}
+async function showCharges(){
+ await refreshData();const data=await api('/api/charges');
+ const rows=data.map(x=>`<tr><td>${esc(x.charge_date)}</td><td>${esc(x.client_name)}</td><td>${esc(x.boat_name||'—')}</td><td>${esc(x.service_type)}</td><td>${esc(x.concept)}</td><td>${money(x.amount)}</td><td>${esc(x.period)}</td></tr>`).join('');
+ $('content').innerHTML=head('Cargos y servicios','Registrá servicios y generá cargos mensuales de guardería.',`<div class="actions"><button class="btn light" onclick="monthlyForm()">Generar cargos mensuales</button><button class="btn" onclick="chargeForm()">+ Nuevo cargo</button></div>`)+`<div class="panel">${table(['Fecha','Cliente','Embarcación','Servicio','Concepto','Importe','Período'],rows)}</div>`;
+}
+async function chargeForm(){
+ await refreshData();if(!clients.length){toast('Primero registrá un cliente');return}
+ modal('Registrar cargo',`<form id="chargeForm" class="form-grid">
+ <div class="field span2"><label>Cliente *</label><select name="client_id" id="chargeClient" required>${clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="field span2"><label>Embarcación</label><select name="boat_id" id="chargeBoat"><option value="">Sin embarcación asociada</option></select></div>
+ <div class="field"><label>Tipo de servicio *</label><select name="service_type"><option>Guardería</option><option>Mantenimiento</option><option>Reparación</option><option>Varadero</option><option>Otros</option></select></div>
+ <div class="field"><label>Concepto *</label><input name="concept" required></div>
+ <div class="field"><label>Importe ($) *</label><input name="amount" type="number" min="1" required></div><div class="field"><label>Fecha</label><input name="charge_date" type="date" value="${today()}"></div>
+ <div class="field"><label>Período (AAAA-MM)</label><input name="period" type="month" value="${today().slice(0,7)}"></div>
+ <div class="field span2"><label>Observaciones</label><textarea name="notes"></textarea></div>
+ <div class="span2"><button class="btn full">Guardar cargo</button></div></form>`);
+ const updateBoats=()=>{$('chargeBoat').innerHTML='<option value="">Sin embarcación asociada</option>'+boats.filter(b=>b.client_id==$('chargeClient').value).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')};
+ $('chargeClient').onchange=updateBoats;updateBoats();
+ $('chargeForm').onsubmit=async e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.client_id=Number(x.client_id);x.boat_id=x.boat_id?Number(x.boat_id):null;x.amount=Number(x.amount);try{await api('/api/charges',{method:'POST',body:JSON.stringify(x)});closeModal();toast('Cargo registrado');loadPage('charges')}catch(err){toast(err.message)}};
+}
+function monthlyForm(){modal('Generar cargos mensuales',`<p class="subtitle">Se generará un cargo de guardería por cada embarcación activa que todavía no tenga un cargo para el período elegido.</p><form id="monthlyForm"><div class="field"><label>Período</label><input name="period" type="month" value="${today().slice(0,7)}" required></div><button class="btn full">Generar cargos</button></form>`);$('monthlyForm').onsubmit=async e=>{e.preventDefault();let period=new FormData(e.target).get('period');try{let r=await api('/api/monthly-charges?period='+encodeURIComponent(period),{method:'POST'});closeModal();toast(r.message);loadPage('charges')}catch(err){toast(err.message)}}}
+async function showPayments(){
+ await refreshData();const data=await api('/api/payments');
+ const rows=data.map(x=>`<tr><td>${esc(x.payment_date)}</td><td>${esc(x.client_name)}</td><td>${esc(x.method)}</td><td>${esc(x.reference)}</td><td>${money(x.amount)}</td><td>${esc(x.notes)}</td></tr>`).join('');
+ $('content').innerHTML=head('Pagos','Registrá y consultá los pagos recibidos.',`<button class="btn" onclick="paymentForm()">+ Registrar pago</button>`)+`<div class="panel">${table(['Fecha','Cliente','Medio','Referencia','Importe','Observaciones'],rows)}</div>`;
+}
+async function paymentForm(){
+ await refreshData();if(!clients.length){toast('Primero registrá un cliente');return}
+ modal('Registrar pago',`<form id="paymentForm" class="form-grid">
+ <div class="field span2"><label>Cliente *</label><select name="client_id">${clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="field"><label>Importe ($) *</label><input name="amount" type="number" min="1" required></div><div class="field"><label>Fecha</label><input name="payment_date" type="date" value="${today()}"></div>
+ <div class="field"><label>Medio de pago</label><select name="method"><option>Transferencia</option><option>Efectivo</option><option>Tarjeta</option><option>Otro</option></select></div><div class="field"><label>Referencia</label><input name="reference"></div>
+ <div class="field span2"><label>Observaciones</label><textarea name="notes"></textarea></div><div class="span2"><button class="btn full">Guardar pago</button></div></form>`);
+ $('paymentForm').onsubmit=async e=>{e.preventDefault();let x=Object.fromEntries(new FormData(e.target));x.client_id=Number(x.client_id);x.amount=Number(x.amount);try{await api('/api/payments',{method:'POST',body:JSON.stringify(x)});closeModal();toast('Pago registrado');loadPage('payments')}catch(err){toast(err.message)}};
+}
+async function showAccounts(){
+ await refreshData();
+ const rows=clients.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${money(c.total_charges)}</td><td>${money(c.total_payments)}</td><td><b>${money(c.total_charges-c.total_payments)}</b></td><td><button class="btn light" onclick="accountFor(${c.id})">Ver movimientos</button></td></tr>`).join('');
+ $('content').innerHTML=head('Cuentas corrientes','Saldos y movimientos por cliente.')+`<div class="panel">${table(['Cliente','Cargos','Pagos','Saldo pendiente','Detalle'],rows)}</div>`;
+}
+async function accountFor(id){
+ try{
+  const a=await api('/api/account/'+id);
+  const charges=a.charges.map(x=>`<tr><td>${esc(x.charge_date)}</td><td>Cargo</td><td>${esc(x.concept)}</td><td>${money(x.amount)}</td></tr>`);
+  const payments=a.payments.map(x=>`<tr><td>${esc(x.payment_date)}</td><td>Pago</td><td>${esc(x.method)} ${esc(x.reference)}</td><td>${money(x.amount)}</td></tr>`);
+  modal('Cuenta corriente · '+a.client.name,`<div class="stats">${stat('Total cargos',money(a.total_charges),'Servicios registrados')}${stat('Total pagos',money(a.total_payments),'Pagos ingresados')}${stat('Saldo pendiente',money(a.balance),'Saldo actual')}</div><div class="panel">${table(['Fecha','Movimiento','Concepto','Importe'],[...charges,...payments].sort((x,y)=>y.localeCompare(x)))}</div>`);
+ }catch(e){toast(e.message)}
+}
+function showExports(){
+ $('content').innerHTML=head('Exportar información','Descargá copias de los registros del sistema.')+
+ `<div class="grid2"><div class="panel"><h3>Base de clientes</h3><p class="subtitle">Datos de contacto y observaciones de los clientes registrados.</p><a class="btn" href="/api/export/clients.csv">Descargar clientes CSV</a></div><div class="panel"><h3>Movimientos</h3><p class="subtitle">Listado de cargos y pagos registrados.</p><a class="btn" href="/api/export/transactions.csv">Descargar movimientos CSV</a></div><div class="panel"><h3>Respaldo de base de datos</h3><p class="subtitle">Descargá una copia de la base de datos actual.</p><a class="btn dark" href="/api/backup">Descargar respaldo</a></div></div>`;
+}
+(async()=>{try{const me=await api('/api/me');if(me.authenticated)await enterApp()}catch(e){}})();
+</script>
+</body>
+</html>
